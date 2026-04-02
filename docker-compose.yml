@@ -1,0 +1,60 @@
+﻿services:
+  db:
+    image: mysql:8.0
+    container_name: acceso_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: acceso_db
+      MYSQL_USER: app_user
+      MYSQL_PASSWORD: app_password123
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./init-scripts:/docker-entrypoint-initdb.d  # ← CAMBIO CLAVE
+      - ./db-data:/var/lib/mysql
+    networks:
+      - acceso_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Backend (Node.js + Express)
+  backend:
+    build:
+      context: ./app-admin
+      dockerfile: Dockerfile
+    container_name: acceso_backend
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: acceso_db
+      DB_USER: app_user
+      DB_PASSWORD: app_password123
+      NODE_ENV: development
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - acceso_network
+
+  # Frontend (Servidor HTTP)
+  frontend:
+    image: node:16-alpine
+    container_name: acceso_frontend
+    working_dir: /app
+    command: npx http-server ./public -p 8080 --cors
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./app-registro:/app
+    networks:
+      - acceso_network
+    depends_on:
+      - backend
+
+networks:
+  acceso_network:
+    driver: bridge

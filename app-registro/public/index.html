@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Control de Acceso - Login</title>
+    
+    <!-- Fuentes e Iconos -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #66d9ef;
+            --primary-dark: #429dcf;
+            --bg-dark: #0f0f1e;
+            --bg-card: rgba(30, 30, 45, 0.7);
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0b0;
+            --border-color: rgba(102, 217, 239, 0.15);
+            --success-color: #4ade80;
+            --danger-color: #ff6b9d;
+            --warning-color: #fbbf24;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: radial-gradient(circle at top right, #1a1a2e 0%, #0f0f1e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-main);
+            padding: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Elementos decorativos de fondo */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(102, 217, 239, 0.1) 0%, transparent 70%);
+            z-index: 0;
+        }
+
+        body::before {
+            top: -100px;
+            left: -100px;
+        }
+
+        body::after {
+            bottom: -100px;
+            right: -100px;
+        }
+        
+        /* Contenedor Glassmorphism */
+        .login-container {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+            padding: 3rem;
+            width: 100%;
+            max-width: 450px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 1;
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .login-container:hover {
+            box-shadow: 0 12px 40px rgba(102, 217, 239, 0.15), 0 0 0 1px rgba(102, 217, 239, 0.2) inset;
+            border-color: rgba(102, 217, 239, 0.3);
+            transform: translateY(-5px);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        
+        .login-header h1 {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px rgba(102, 217, 239, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+        
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+        
+        /* Formularios Modernos */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        
+        .form-label-modern {
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: block;
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            transition: color 0.3s ease;
+            z-index: 2;
+        }
+        
+        .form-control-modern {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-main);
+            padding: 0.9rem 1rem 0.9rem 3rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .form-control-modern::placeholder {
+            color: rgba(224, 224, 224, 0.4);
+        }
+        
+        .form-control-modern:focus {
+            background: rgba(102, 217, 239, 0.05);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 217, 239, 0.1);
+            color: var(--text-main);
+            outline: none;
+        }
+        
+        .form-control-modern:focus + .input-icon,
+        .form-control-modern:focus ~ .input-icon {
+            color: var(--primary-color);
+        }
+        
+        /* Botón Principal */
+        .btn-login-modern {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            border: none;
+            color: #0f0f1e;
+            padding: 1rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-login-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .btn-login-modern:hover::before {
+            left: 100%;
+        }
+        
+        .btn-login-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 217, 239, 0.4);
+            letter-spacing: 1.5px;
+        }
+        
+        .btn-login-modern:active {
+            transform: translateY(0);
+        }
+        
+        /* Mensajes de Error */
+        .error-message {
+            color: var(--danger-color);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            background: rgba(255, 107, 157, 0.1);
+            border: 1px solid rgba(255, 107, 157, 0.3);
+            padding: 0.8rem 1rem;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: none;
+            animation: shake 0.5s ease;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        /* Loading Spinner */
+        .loading-spinner {
+            display: none;
+            color: #0f0f1e;
+        }
+        
+        /* Modales Glassmorphism */
+        .modal-content-modern {
+            background: rgba(30, 30, 45, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            color: var(--text-main);
+        }
+        
+        .modal-header-modern {
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem;
+            background: rgba(102, 217, 239, 0.05);
+        }
+        
+        .modal-title-modern {
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 1.25rem;
+        }
+        
+        .btn-close-modern {
+            filter: brightness(0) invert(1);
+            opacity: 0.7;
+        }
+        
+        .btn-close-modern:hover {
+            opacity: 1;
+        }
+        
+        .modal-body-modern {
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .user-name-display {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px rgba(102, 217, 239, 0.2);
+        }
+        
+        .modal-question {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+        
+        /* Botones de Acción */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            transition: all 0.3s ease;
+            min-width: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-success-modern {
+            background: linear-gradient(135deg, var(--success-color) 0%, #22c55e 100%);
+            color: #0f0f1e;
+        }
+        
+        .btn-success-modern:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(74, 222, 128, 0.4);
+            color: #0f0f1e;
+        }
+        
+        .btn-warning-modern {
+            background: linear-gradient(135deg, var(--warning-color) 0%, #f59e0b 100%);
+            color: #0f0f1e;
+        }
+        
+        .btn-warning-modern:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(251, 191, 36, 0.4);
+            color: #0f0f1e;
+        }
+        
+        /* Modal de Confirmación */
+        .confirmation-details {
+            margin: 1.5rem 0;
+            text-align: left;
+        }
+        
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .detail-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        
+        .detail-value {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+        
+        .btn-accept-modern {
+            background: linear-gradient(135deg, var(--success-color) 0%, #22c55e 100%);
+            border: none;
+            color: #0f0f1e;
+            padding: 0.8rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-accept-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(74, 222, 128, 0.3);
+            color: #0f0f1e;
+        }
+        
+        /* Responsive */
+        @media (max-width: 576px) {
+            .login-container {
+                padding: 2rem 1.5rem;
+            }
+            
+            .login-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn-action {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>
+                <i class="bi bi-shield-lock"></i>
+                Control de Acceso
+            </h1>
+            <p>Bienvenido al sistema de gestión</p>
+        </div>
+        
+        <div class="error-message" id="error"></div>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label class="form-label-modern">Nombre de Usuario</label>
+                <input 
+                    type="text" 
+                    class="form-control-modern" 
+                    id="nombre" 
+                    placeholder="Ingresa tu nombre"
+                    required
+                >
+                <i class="bi bi-person input-icon"></i>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label-modern">Contraseña</label>
+                <input 
+                    type="password" 
+                    class="form-control-modern" 
+                    id="password" 
+                    placeholder="Ingresa tu contraseña"
+                    required
+                >
+                <i class="bi bi-lock input-icon"></i>
+            </div>
+            
+            <button type="submit" class="btn-login-modern">
+                <span id="btnText">
+                    <i class="bi bi-box-arrow-in-right"></i> Ingresar
+                </span>
+                <div class="loading-spinner" id="loading">
+                    <div class="spinner-border spinner-border-sm" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+            </button>
+        </form>
+    </div>
+
+    <!-- Modal: Seleccionar Entrada/Salida -->
+    <div class="modal fade" id="accionModal" tabindex="-1" backdrop="static" keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-modern">
+                <div class="modal-header modal-header-modern">
+                    <h5 class="modal-title modal-title-modern">
+                        <i class="bi bi-door-open"></i> Registrar Movimiento
+                    </h5>
+                    <button type="button" class="btn-close btn-close-modern" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body modal-body-modern">
+                    <div class="user-name-display" id="usuarioNombre"></div>
+                    <p class="modal-question">¿Qué acción deseas registrar?</p>
+                    <div class="action-buttons">
+                        <button class="btn-action btn-success-modern" onclick="registrarAccion('entrada')">
+                            <i class="bi bi-check-circle"></i> ENTRADA
+                        </button>
+                        <button class="btn-action btn-warning-modern" onclick="registrarAccion('salida')">
+                            <i class="bi bi-box-arrow-right"></i> SALIDA
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación -->
+    <div class="modal fade" id="resumenModal" tabindex="-1" backdrop="static" keyboard="false">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-content-modern">
+                <div class="modal-header modal-header-modern" id="resumenHeader">
+                    <h5 class="modal-title modal-title-modern">
+                        <i class="bi bi-check-circle-fill"></i> Registrado Exitosamente
+                    </h5>
+                    <button type="button" class="btn-close btn-close-modern" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body modal-body-modern">
+                    <div class="confirmation-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Nombre:</span>
+                            <span class="detail-value" id="resumenNombre"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Acción:</span>
+                            <span class="detail-value" id="resumenAccion"></span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Hora:</span>
+                            <span class="detail-value" id="resumenHora"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0 pb-4 px-4">
+                    <button type="button" class="btn-accept-modern" onclick="location.reload()">
+                        <i class="bi bi-check-lg"></i> Aceptar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        let usuarioActual = null;
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nombre = document.getElementById('nombre').value.trim();
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('error');
+            const loading = document.getElementById('loading');
+            const btnText = document.getElementById('btnText');
+
+            // Validación básica
+            if (!nombre || !password) {
+                showError('Por favor completa todos los campos');
+                return;
+            }
+
+            // Mostrar cargando
+            loading.style.display = 'inline-block';
+            btnText.style.display = 'none';
+            errorDiv.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre, password })
+                });
+
+                const data = await response.json();
+
+                // Si hay error
+                if (!response.ok || !data.success) {
+                    showError(data.error || 'Credenciales inválidas');
+                    loading.style.display = 'none';
+                    btnText.style.display = 'inline';
+                    return;
+                }
+
+                // Guardar datos de usuario
+                localStorage.setItem('user', JSON.stringify(data.user));
+
+                // Si es admin, redirigir al dashboard
+                if (data.user.rol === 'admin') {
+                    setTimeout(() => {
+                        window.location.href = 'admin-dashboard.html';
+                    }, 500);
+                } else {
+                    // Para usuarios normales, mostrar modal de entrada/salida
+                    mostrarModalAccion(data.user);
+                }
+            } catch (error) {
+                showError('Error de conexión con el servidor');
+                console.error('Error:', error);
+                loading.style.display = 'none';
+                btnText.style.display = 'inline';
+            }
+        });
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            
+            // Ocultar después de 5 segundos
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function mostrarModalAccion(user) {
+            // Ocultar el spinner
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('btnText').style.display = 'inline';
+            
+            // Guardar usuario actual
+            usuarioActual = user;
+            
+            // Llenar datos en el modal
+            document.getElementById('usuarioNombre').textContent = user.nombre;
+            
+            // Mostrar el modal de acción
+            const modal = new bootstrap.Modal(document.getElementById('accionModal'));
+            modal.show();
+        }
+
+        async function registrarAccion(tipo) {
+            if (!usuarioActual) return;
+
+            // Cerrar modal de acción
+            const accionModal = bootstrap.Modal.getInstance(document.getElementById('accionModal'));
+            if (accionModal) accionModal.hide();
+
+            try {
+                let response, data;
+                
+                if (tipo === 'entrada') {
+                    // Registrar entrada
+                    response = await fetch(`${API_URL}/entrada`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ usuario_id: usuarioActual.id, motivo_visita: 'Visita' })
+                    });
+                    data = await response.json();
+                    
+                    if (data.success) {
+                        mostrarConfirmacion('Entrada', '✅ ENTRADA REGISTRADA');
+                    } else {
+                        showError(data.error || 'No se pudo registrar la entrada');
+                    }
+                } else if (tipo === 'salida') {
+                    // Buscar la última entrada del usuario
+                    const historialResponse = await fetch(`${API_URL}/historial`);
+                    const historial = await historialResponse.json();
+                    
+                    const ultimaEntrada = historial.find(h => 
+                        h.usuario_id === usuarioActual.id && h.estado === 'dentro'
+                    );
+                    
+                    if (ultimaEntrada) {
+                        response = await fetch(`${API_URL}/salida/${ultimaEntrada.id}`, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({})
+                        });
+                        data = await response.json();
+                        
+                        if (data.success) {
+                            mostrarConfirmacion('Salida', '🚪 SALIDA REGISTRADA');
+                        } else {
+                            showError(data.error || 'No se pudo registrar la salida');
+                        }
+                    } else {
+                        showError('⚠️ No hay entrada registrada para esta salida');
+                    }
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Error de conexión: ' + error.message);
+            }
+        }
+
+        function mostrarConfirmacion(tipo, titulo) {
+            // Llenar datos del modal de resumen
+            document.getElementById('resumenNombre').textContent = usuarioActual.nombre;
+            document.getElementById('resumenAccion').textContent = tipo.toUpperCase();
+            document.getElementById('resumenHora').textContent = new Date().toLocaleTimeString('es-ES');
+            
+            // Actualizar color del header según tipo
+            const header = document.getElementById('resumenHeader');
+            const icon = header.querySelector('i');
+            
+            if (tipo === 'Entrada') {
+                header.style.background = 'rgba(74, 222, 128, 0.1)';
+                header.style.color = 'var(--success-color)';
+                icon.className = 'bi bi-check-circle-fill';
+            } else {
+                header.style.background = 'rgba(251, 191, 36, 0.1)';
+                header.style.color = 'var(--warning-color)';
+                icon.className = 'bi bi-box-arrow-right';
+            }
+            
+            // Mostrar modal de confirmación
+            const resumenModal = new bootstrap.Modal(document.getElementById('resumenModal'));
+            resumenModal.show();
+        }
+    </script>
+</body>
+</html>
